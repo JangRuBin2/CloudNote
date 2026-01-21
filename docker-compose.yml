@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - PORT=8080
+      - OPENWEATHER_API_KEY=${OPENWEATHER_API_KEY}
+      - ALLOWED_ORIGINS=http://localhost:3000
+      - DB_TYPE=memory
+    volumes:
+      - ./backend/src:/app/src
+    depends_on:
+      - postgres
+    networks:
+      - weather-journal-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8080
+    volumes:
+      - ./frontend/src:/app/src
+    depends_on:
+      - backend
+    networks:
+      - weather-journal-network
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_DB=weather_journal
+      - POSTGRES_USER=admin
+      - POSTGRES_PASSWORD=password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - weather-journal-network
+
+volumes:
+  postgres_data:
+
+networks:
+  weather-journal-network:
+    driver: bridge

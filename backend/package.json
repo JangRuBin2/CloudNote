@@ -1,0 +1,16 @@
+{
+  "name": "weather-journal-backend",
+  "version": "0.1.0",
+  "description": "Rulang API server for Weather Journal",
+  "scripts": {
+    "start": "node ../../rulang/dist/index.js src/main.ru",
+    "dev": "nodemon --exec 'npm start' --watch src --ext ru",
+    "test": "node ../../rulang/dist/index.js tests/test_states.ru"
+  },
+  "dependencies": {
+    "axios": "^1.6.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.0"
+  }
+}
