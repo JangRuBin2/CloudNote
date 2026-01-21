@@ -1,63 +1,18 @@
 import TodoList from '@/components/TodoList';
+import { api } from '@/lib/api';
 import type { TodoItem } from '@/lib/types';
 import { formatDateISO } from '@/lib/utils';
 
-// Mock data for initial development
-const mockTodos: TodoItem[] = [
-  {
-    id: '1',
-    title: '우산 챙기기',
-    date: '2026-01-21',
-    state: 'ACTIVE',
-    weather_condition: 'rainy',
-    priority: 'high',
-    completed: false,
-    created_at: '2026-01-21T08:00:00Z',
-  },
-  {
-    id: '2',
-    title: '운동하기',
-    date: '2026-01-21',
-    state: 'COMPLETED',
-    priority: 'medium',
-    completed: true,
-    created_at: '2026-01-21T08:00:00Z',
-  },
-  {
-    id: '3',
-    title: '책 읽기',
-    date: '2026-01-21',
-    state: 'ACTIVE',
-    priority: 'low',
-    completed: false,
-    created_at: '2026-01-21T08:00:00Z',
-  },
-  {
-    id: '4',
-    title: '장보기',
-    date: '2026-01-21',
-    state: 'ACTIVE',
-    weather_condition: 'sunny',
-    priority: 'medium',
-    completed: false,
-    created_at: '2026-01-21T08:00:00Z',
-  },
-  {
-    id: '5',
-    title: '프로젝트 회의',
-    date: '2026-01-21',
-    state: 'ACTIVE',
-    priority: 'high',
-    completed: false,
-    created_at: '2026-01-21T08:00:00Z',
-  },
-];
-
 export default async function TodosPage() {
-  // TODO: Replace with actual API call when backend is ready
-  // const { todos } = await api.getTodos();
-  const todos = mockTodos;
   const today = formatDateISO(new Date());
+  let todos: TodoItem[] = [];
+
+  try {
+    const response = await api.getTodos();
+    todos = response.todos;
+  } catch (error) {
+    console.error('Failed to fetch todos:', error);
+  }
 
   const completedCount = todos.filter((t) => t.completed).length;
   const totalCount = todos.length;

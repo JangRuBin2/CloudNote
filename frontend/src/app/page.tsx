@@ -2,81 +2,53 @@ import WeatherCard from '@/components/WeatherCard';
 import TodoList from '@/components/TodoList';
 import QuickJournal from '@/components/QuickJournal';
 import StatCard from '@/components/StatCard';
+import { api } from '@/lib/api';
 import type { Weather, TodoItem, Stats } from '@/lib/types';
 
-// Mock data for initial development
-const mockWeather: Weather = {
-  date: '2026-01-21',
+// Fallback data when API fails
+const fallbackWeather: Weather = {
+  date: new Date().toISOString().split('T')[0],
   temperature: 15.5,
   feels_like: 13.2,
   humidity: 65,
   condition: 'cloudy',
-  description: '구름 많음',
+  description: '날씨 정보를 불러오는 중...',
   precipitation: 20,
   wind_speed: 5.2,
   icon: 'cloudy',
 };
 
-const mockTodos: TodoItem[] = [
-  {
-    id: '1',
-    title: '우산 챙기기',
-    date: '2026-01-21',
-    state: 'ACTIVE',
-    weather_condition: 'rainy',
-    priority: 'high',
-    completed: false,
-    created_at: '2026-01-21T08:00:00Z',
-  },
-  {
-    id: '2',
-    title: '운동하기',
-    date: '2026-01-21',
-    state: 'ACTIVE',
-    priority: 'medium',
-    completed: true,
-    created_at: '2026-01-21T08:00:00Z',
-  },
-  {
-    id: '3',
-    title: '책 읽기',
-    date: '2026-01-21',
-    state: 'ACTIVE',
-    priority: 'low',
-    completed: false,
-    created_at: '2026-01-21T08:00:00Z',
-  },
-];
-
-const mockStats: Stats = {
-  total_entries: 28,
-  streak_days: 15,
-  weather_stats: {
-    sunny: 10,
-    cloudy: 8,
-    rainy: 5,
-    snowy: 2,
-  },
-  mood_stats: {
-    happy: 12,
-    calm: 8,
-    sad: 3,
-    excited: 5,
-    angry: 0,
-    tired: 0,
-  },
-  todos_completion_rate: 85.5,
+const fallbackStats: Stats = {
+  total_entries: 0,
+  streak_days: 0,
+  weather_stats: { sunny: 0, cloudy: 0, rainy: 0, snowy: 0 },
+  mood_stats: { happy: 0, calm: 0, sad: 0, excited: 0, angry: 0, tired: 0 },
+  todos_completion_rate: 0,
 };
 
 export default async function Home() {
-  // TODO: Replace with actual API calls when backend is ready
-  // const weather = await api.getTodayWeather();
-  // const { todos } = await api.getTodos(weather.date);
-  // const stats = await api.getStats();
+  let weather: Weather = fallbackWeather;
+  let todos: TodoItem[] = [];
+  let stats: Stats = fallbackStats;
 
-  const weather = mockWeather;
-  const todos = mockTodos;
-  const stats = mockStats;
+  try {
+    weather = await api.getTodayWeather();
+  } catch (error) {
+    console.error('Failed to fetch weather:', error);
+  }
+
+  try {
+    const todosResponse = await api.getTodos(weather.date);
+    todos = todosResponse.todos;
+  } catch (error) {
+    console.error('Failed to fetch todos:', error);
+  }
+
+  try {
+    stats = await api.getStats();
+  } catch (error) {
+    console.error('Failed to fetch stats:', error);
+  }
 
   return (
     <main className="container mx-auto px-4 py-8">
