@@ -3,6 +3,7 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import { v4 as uuidv4 } from 'uuid';
 import axios from 'axios';
+import serverless from 'serverless-http';
 
 dotenv.config();
 
@@ -509,30 +510,41 @@ app.get('/health', (req, res) => {
   });
 });
 
-// ============ Start Server ============
+// ============ Lambda Handler ============
 
-app.listen(PORT, () => {
-  console.log('╔════════════════════════════════════════╗');
-  console.log('║   Weather Journal API Server           ║');
-  console.log('║   Powered by Express.js                ║');
-  console.log('╚════════════════════════════════════════╝');
-  console.log('');
-  console.log(`Server running on http://localhost:${PORT}`);
-  console.log('');
-  console.log('API Endpoints:');
-  console.log('  GET  /health');
-  console.log('  GET  /api/weather/today');
-  console.log('  GET  /api/weather/forecast');
-  console.log('  GET  /api/journal');
-  console.log('  GET  /api/journal/:date');
-  console.log('  POST /api/journal');
-  console.log('  PUT  /api/journal/:id');
-  console.log('  DELETE /api/journal/:id');
-  console.log('  GET  /api/todos');
-  console.log('  POST /api/todos');
-  console.log('  POST /api/todos/:id/complete');
-  console.log('  DELETE /api/todos/:id');
-  console.log('  GET  /api/calendar/:year/:month');
-  console.log('  GET  /api/calendar/stats');
-  console.log('');
-});
+// Export for Lambda
+export const handler = serverless(app);
+
+// Export app for testing
+export { app };
+
+// ============ Start Server (Local Development Only) ============
+
+// Only start server if running locally (not in Lambda)
+if (process.env.AWS_LAMBDA_FUNCTION_NAME === undefined) {
+  app.listen(PORT, () => {
+    console.log('╔════════════════════════════════════════╗');
+    console.log('║   Weather Journal API Server           ║');
+    console.log('║   Powered by Express.js                ║');
+    console.log('╚════════════════════════════════════════╝');
+    console.log('');
+    console.log(`Server running on http://localhost:${PORT}`);
+    console.log('');
+    console.log('API Endpoints:');
+    console.log('  GET  /health');
+    console.log('  GET  /api/weather/today');
+    console.log('  GET  /api/weather/forecast');
+    console.log('  GET  /api/journal');
+    console.log('  GET  /api/journal/:date');
+    console.log('  POST /api/journal');
+    console.log('  PUT  /api/journal/:id');
+    console.log('  DELETE /api/journal/:id');
+    console.log('  GET  /api/todos');
+    console.log('  POST /api/todos');
+    console.log('  POST /api/todos/:id/complete');
+    console.log('  DELETE /api/todos/:id');
+    console.log('  GET  /api/calendar/:year/:month');
+    console.log('  GET  /api/calendar/stats');
+    console.log('');
+  });
+}

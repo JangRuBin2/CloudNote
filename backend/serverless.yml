@@ -1,0 +1,48 @@
+service: weather-journal-api
+
+provider:
+  name: aws
+  runtime: nodejs20.x
+  region: ap-northeast-2  # 서울 리전
+  stage: ${opt:stage, 'dev'}
+  memorySize: 256
+  timeout: 30
+  environment:
+    NODE_ENV: production
+    OPENWEATHER_API_KEY: ${env:OPENWEATHER_API_KEY}
+    WEATHER_CITY: ${env:WEATHER_CITY, 'Seoul'}
+    ALLOWED_ORIGINS: ${env:ALLOWED_ORIGINS, '*'}
+
+functions:
+  api:
+    handler: src/server.handler
+    events:
+      - httpApi:
+          path: /{proxy+}
+          method: ANY
+      - httpApi:
+          path: /
+          method: ANY
+
+plugins:
+  - serverless-offline
+
+custom:
+  serverless-offline:
+    httpPort: 8080
+    noPrependStageInUrl: true
+
+package:
+  individually: true
+  patterns:
+    - '!node_modules/**'
+    - '!.env'
+    - '!.env.*'
+    - '!tests/**'
+    - '!*.md'
+    - 'node_modules/express/**'
+    - 'node_modules/cors/**'
+    - 'node_modules/dotenv/**'
+    - 'node_modules/uuid/**'
+    - 'node_modules/axios/**'
+    - 'node_modules/serverless-http/**'
